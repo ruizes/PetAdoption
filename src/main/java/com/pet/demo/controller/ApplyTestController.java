@@ -129,6 +129,9 @@ public class ApplyTestController {
     public String agree(@PathVariable(name = "applyId") String applyId,
                         @PathVariable(name = "petId") String petId) {
         Apply apply = applyService.findOne(applyId);
+        String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        apply.setReviewTime(now);
+        apply.setCompleteTime(now);
         apply.setApplyState("同意领养");
         applyService.update(apply);
         Pet pet = petService.findOne(petId);
@@ -140,10 +143,20 @@ public class ApplyTestController {
 
     @Log
     @GetMapping("/disagree/{applyId}")
-    public String disagree(@PathVariable(name = "applyId") String applyId) {
+    public String disagree(@PathVariable(name = "applyId") String applyId, @RequestParam(name = "reason", required = false) String reason) {
         Apply apply = applyService.findOne(applyId);
+        String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        apply.setReviewTime(now);
+        apply.setCompleteTime(now);
         apply.setApplyState("不同意领养");
+        apply.setRejectReason(reason);
         applyService.update(apply);
         return "redirect:/Apply/find";
+    }
+
+    @GetMapping("/getProgress")
+    @ResponseBody
+    public Apply getProgress(@RequestParam(name = "applyId") String applyId) {
+        return applyService.findOne(applyId);
     }
 }

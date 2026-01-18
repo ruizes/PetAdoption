@@ -208,6 +208,11 @@
                                         <td th:text="${aply.applyPetName}"></td>
                                         <td th:text="${aply.applyTime}"></td>
                                         <td th:text="${aply.applyState}"></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-info" data-toggle="modal" data-target="#progressModal" 
+                                                    th:attr="data-applyid='${aply.applyId}', data-applystate='${aply.applyState}'"
+                                                    onclick="showProgress(this)">查看进度</button>
+                                        </td>
                                     </tr>
                                 </table>
 
@@ -263,6 +268,82 @@
                         $('.alert').html('密码修改成功').addClass('alert-success').show().delay(2500).fadeOut();
                     }
 
+                }
+            });
+        }
+    </script>
+
+    <!-- 申请进度模态框 -->
+    <div class="modal fade" id="progressModal" tabindex="-1" role="dialog" aria-labelledby="progressModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="progressModalLabel">领养申请进度</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div id="progressContent">
+                        <!-- 进度内容将通过AJAX加载 -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        function showProgress(button) {
+            var applyId = button.getAttribute('data-applyid');
+            var applyState = button.getAttribute('data-applystate');
+            
+            $.ajax({
+                url: "/Apply/getProgress",
+                data: {"applyId": applyId},
+                type: "get",
+                success: function (data) {
+                    var progressHtml = '<div class="card">';
+                    progressHtml += '<div class="card-body">';
+                    
+                    // 申请进度节点
+                    progressHtml += '<h6 class="card-subtitle mb-2 text-muted">申请进度</h6>';
+                    progressHtml += '<div class="progress mb-3" style="height: 20px;">';
+                    
+                    if (applyState === '审核中') {
+                        progressHtml += '<div class="progress-bar bg-warning" role="progressbar" style="width: 33%" aria-valuenow="33" aria-valuemin="0" aria-valuemax="100">审核中</div>';
+                    } else if (applyState === '同意领养') {
+                        progressHtml += '<div class="progress-bar bg-success" role="progressbar" style="width: 100%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">已完成</div>';
+                    } else if (applyState === '不同意领养') {
+                        progressHtml += '<div class="progress-bar bg-danger" role="progressbar" style="width: 100%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">已拒绝</div>';
+                    }
+                    
+                    progressHtml += '</div>';
+                    
+                    // 审核节点
+                    progressHtml += '<h6 class="card-subtitle mb-2 text-muted mt-3">审核节点</h6>';
+                    progressHtml += '<ul class="list-group list-group-flush">';
+                    progressHtml += '<li class="list-group-item">提交时间: ' + data.applyTime + '</li>';
+                    
+                    if (data.reviewTime) {
+                        progressHtml += '<li class="list-group-item">管理员查看时间: ' + data.reviewTime + '</li>';
+                    }
+                    
+                    if (data.completeTime) {
+                        progressHtml += '<li class="list-group-item">审核完成时间: ' + data.completeTime + '</li>';
+                    }
+                    
+                    if (data.rejectReason && applyState === '不同意领养') {
+                        progressHtml += '<li class="list-group-item text-danger">拒绝原因: ' + data.rejectReason + '</li>';
+                    }
+                    
+                    progressHtml += '</ul>';
+                    progressHtml += '</div>';
+                    progressHtml += '</div>';
+                    
+                    $('#progressContent').html(progressHtml);
                 }
             });
         }
