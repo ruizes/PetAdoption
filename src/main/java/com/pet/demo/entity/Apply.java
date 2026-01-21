@@ -21,4 +21,7 @@ public class Apply {
     private String applyState;
     private String applyUserId;
     private String applyPetId;
+    private String adminViewTime;
+    private String reviewCompleteTime;
+    private String rejectReason;
 }

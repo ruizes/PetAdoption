@@ -44,6 +44,14 @@ public class ApplyTestController {
         if (StringUtils.isEmpty(searchName)) {
             PageHelper.startPage(pageNum, 5);
             List<Apply> applies = applyService.findAll("审核中");
+            // 记录管理员查看时间
+            String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+            for (Apply apply : applies) {
+                if (apply.getAdminViewTime() == null || apply.getAdminViewTime().isEmpty()) {
+                    apply.setAdminViewTime(now);
+                    applyService.update(apply);
+                }
+            }
             PageInfo<Apply> pageInfo = new PageInfo<>(applies);
             model.addAttribute("pagelist", pageInfo);
             return "apply";
@@ -51,6 +59,14 @@ public class ApplyTestController {
             String name = '%' + searchName + '%';
             PageHelper.startPage(pageNum, 5);
             List<Apply> applies = applyService.findByName(name,"审核中");
+            // 记录管理员查看时间
+            String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+            for (Apply apply : applies) {
+                if (apply.getAdminViewTime() == null || apply.getAdminViewTime().isEmpty()) {
+                    apply.setAdminViewTime(now);
+                    applyService.update(apply);
+                }
+            }
             PageInfo<Apply> pageInfo = new PageInfo<>(applies);
             model.addAttribute("pagelist", pageInfo);
             return "apply";
@@ -130,6 +146,8 @@ public class ApplyTestController {
                         @PathVariable(name = "petId") String petId) {
         Apply apply = applyService.findOne(applyId);
         apply.setApplyState("同意领养");
+        String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        apply.setReviewCompleteTime(now);
         applyService.update(apply);
         Pet pet = petService.findOne(petId);
         pet.setPetState("已被领养");
@@ -139,11 +157,21 @@ public class ApplyTestController {
     }
 
     @Log
-    @GetMapping("/disagree/{applyId}")
-    public String disagree(@PathVariable(name = "applyId") String applyId) {
+    @PostMapping("/disagree")
+    public String disagree(@RequestParam(name = "applyId") String applyId,
+                          @RequestParam(name = "rejectReason") String rejectReason) {
         Apply apply = applyService.findOne(applyId);
         apply.setApplyState("不同意领养");
+        String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        apply.setReviewCompleteTime(now);
+        apply.setRejectReason(rejectReason);
         applyService.update(apply);
         return "redirect:/Apply/find";
+    }
+    
+    @GetMapping("/disagreePage/{applyId}")
+    public String disagreePage(@PathVariable(name = "applyId") String applyId, Model model) {
+        model.addAttribute("applyId", applyId);
+        return "disagreeForm";
     }
 }

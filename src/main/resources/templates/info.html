@@ -200,6 +200,7 @@
                                         <th scope="col">领养宠物</th>
                                         <th scope="col">申请时间</th>
                                         <th scope="col">审核状态</th>
+                                        <th scope="col">操作</th>
                                     </tr>
                                     </thead>
                                     <tbody>
@@ -208,8 +209,60 @@
                                         <td th:text="${aply.applyPetName}"></td>
                                         <td th:text="${aply.applyTime}"></td>
                                         <td th:text="${aply.applyState}"></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-info" data-toggle="modal" data-target="#detailModal" 
+                                                    th:attr="data-applyid=${aply.applyId}, data-applytime=${aply.applyTime}, 
+                                                    data-adminviewtime=${aply.adminViewTime}, data-reviewcompletetime=${aply.reviewCompleteTime}, 
+                                                    data-applystate=${aply.applyState}, data-rejectreason=${aply.rejectReason}, 
+                                                    data-applypetname=${aply.applyPetName}">
+                                                查看详情
+                                            </button>
+                                        </td>
                                     </tr>
                                 </table>
+                                
+                                <!-- 详情模态框 -->
+                                <div class="modal fade" id="detailModal" tabindex="-1" role="dialog" aria-labelledby="detailModalLabel" aria-hidden="true">
+                                    <div class="modal-dialog" role="document">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title" id="detailModalLabel">申请详情</h5>
+                                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                    <span aria-hidden="true">&times;</span>
+                                                </button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="form-group">
+                                                    <label>领养宠物：</label>
+                                                    <span id="modal-petName"></span>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label>申请时间：</label>
+                                                    <span id="modal-applyTime"></span>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label>管理员查看时间：</label>
+                                                    <span id="modal-adminViewTime"></span>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label>审核完成时间：</label>
+                                                    <span id="modal-reviewCompleteTime"></span>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label>审核状态：</label>
+                                                    <span id="modal-applyState"></span>
+                                                </div>
+                                                <div class="form-group" id="rejectReason-section">
+                                                    <label>拒绝原因：</label>
+                                                    <p id="modal-rejectReason" class="text-danger"></p>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
 
                             </div>
 
@@ -237,10 +290,41 @@
                     type:"post",
                     success:function (data) {
                         $("#tb1").html(data);
+                        // 重新绑定模态框事件
+                        bindDetailModalEvents();
                     }
                 });
             });
+            
+            // 绑定模态框事件
+            bindDetailModalEvents();
         })
+        
+        function bindDetailModalEvents() {
+            $('#detailModal').on('show.bs.modal', function (event) {
+                var button = $(event.relatedTarget); // 触发事件的按钮
+                var petName = button.data('applypetname');
+                var applyTime = button.data('applytime');
+                var adminViewTime = button.data('adminviewtime');
+                var reviewCompleteTime = button.data('reviewcompletetime');
+                var applyState = button.data('applystate');
+                var rejectReason = button.data('rejectreason');
+                
+                var modal = $(this);
+                modal.find('#modal-petName').text(petName);
+                modal.find('#modal-applyTime').text(applyTime);
+                modal.find('#modal-adminViewTime').text(adminViewTime || '未查看');
+                modal.find('#modal-reviewCompleteTime').text(reviewCompleteTime || '未完成');
+                modal.find('#modal-applyState').text(applyState);
+                
+                if (applyState === '不同意领养' && rejectReason) {
+                    modal.find('#rejectReason-section').show();
+                    modal.find('#modal-rejectReason').text(rejectReason);
+                } else {
+                    modal.find('#rejectReason-section').hide();
+                }
+            });
+        }
 
 
         function updatePsd() {
