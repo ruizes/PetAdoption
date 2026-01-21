@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>申请详情</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h4 class="mb-0">领养申请详情</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="font-weight-bold">宠物名字：</label>
+                                    <span th:text="${apply.applyPetName}"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label class="font-weight-bold">申请用户：</label>
+                                    <span th:text="${apply.applyUserName}"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label class="font-weight-bold">用户性别：</label>
+                                    <span th:text="${apply.applyUserSex}"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label class="font-weight-bold">用户住址：</label>
+                                    <span th:text="${apply.applyUserAddress}"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label class="font-weight-bold">用户电话：</label>
+                                    <span th:text="${apply.applyUserTelephone}"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label class="font-weight-bold">领养经历：</label>
+                                    <span th:text="${apply.applyUserState}"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="font-weight-bold">申请时间：</label>
+                                    <span th:text="${apply.applyTime}"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label class="font-weight-bold">管理员查看时间：</label>
+                                    <span th:text="${apply.adminViewTime != null ? apply.adminViewTime : '未查看'}"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label class="font-weight-bold">审核完成时间：</label>
+                                    <span th:text="${apply.auditCompleteTime != null ? apply.auditCompleteTime : '未完成'}"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label class="font-weight-bold">审核状态：</label>
+                                    <span th:text="${apply.applyState}"></span>
+                                </div>
+                                <div class="form-group" th:if="${apply.rejectReason != null}">
+                                    <label class="font-weight-bold text-danger">拒绝原因：</label>
+                                    <span th:text="${apply.rejectReason}"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <a href="/Apply/find" class="btn btn-secondary">返回</a>
+                            <a th:href="@{/Apply/agree/{applyId}/{petId}(applyId=${apply.applyId}, petId=${apply.applyPetId})}" class="btn btn-success ml-2">同意</a>
+                            <a th:href="@{/Apply/disagree/{applyId}(applyId=${apply.applyId})}" class="btn btn-danger ml-2">拒绝</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="/js/jquery.min.js"></script>
+    <script src="/js/bootstrap.min.js"></script>
+</body>
+</html>

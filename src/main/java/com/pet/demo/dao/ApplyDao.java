@@ -18,4 +18,5 @@ public interface ApplyDao {
     String findApply(String applyId);
     Apply findOne(String id);
     List<Apply> findByName(String applyUserName,String applyState);
+    void updateAdminViewTime(String applyId, String adminViewTime);
 }

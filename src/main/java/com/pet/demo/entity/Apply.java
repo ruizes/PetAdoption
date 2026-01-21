@@ -18,6 +18,9 @@ public class Apply {
     private String applyUserTelephone;
     private String applyUserState;
     private String applyTime;
+    private String adminViewTime;
+    private String auditCompleteTime;
+    private String rejectReason;
     private String applyState;
     private String applyUserId;
     private String applyPetId;

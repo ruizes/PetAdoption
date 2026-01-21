@@ -16,4 +16,5 @@ public interface ApplyService {
     Apply findOne(String id);
     String findApply(String applyId);
     List<Apply> findByName(String applyUserName,String applyState);
+    void updateAdminViewTime(String applyId, String adminViewTime);
 }

@@ -199,7 +199,10 @@
                                         <th scope="col">申请用户</th>
                                         <th scope="col">领养宠物</th>
                                         <th scope="col">申请时间</th>
+                                        <th scope="col">管理员查看时间</th>
+                                        <th scope="col">审核完成时间</th>
                                         <th scope="col">审核状态</th>
+                                        <th scope="col">操作</th>
                                     </tr>
                                     </thead>
                                     <tbody>
@@ -207,9 +210,38 @@
                                         <td th:text="${aply.applyUserName}"></td>
                                         <td th:text="${aply.applyPetName}"></td>
                                         <td th:text="${aply.applyTime}"></td>
-                                        <td th:text="${aply.applyState}"></td>
+                                        <td th:text="${aply.adminViewTime != null ? aply.adminViewTime : '未查看'}"></td>
+                                        <td th:text="${aply.auditCompleteTime != null ? aply.auditCompleteTime : '未完成'}"></td>
+                                        <td>
+                                            <span th:if="${aply.applyState == '审核中'}" class="badge badge-warning">审核中</span>
+                                            <span th:if="${aply.applyState == '同意领养'}" class="badge badge-success">同意</span>
+                                            <span th:if="${aply.applyState == '不同意领养'}" class="badge badge-danger">拒绝</span>
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-info" data-toggle="modal" data-target="#applyDetailModal" th:attr="data-applyid=${aply.applyId}">查看详情</button>
+                                        </td>
                                     </tr>
                                 </table>
+                                
+                                <!-- 申请详情模态框 -->
+                                <div class="modal fade" id="applyDetailModal" tabindex="-1" role="dialog" aria-labelledby="applyDetailModalLabel" aria-hidden="true">
+                                    <div class="modal-dialog modal-lg" role="document">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title" id="applyDetailModalLabel">申请详情</h5>
+                                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                    <span aria-hidden="true">&times;</span>
+                                                </button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div id="applyDetailContent"></div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
 
                             </div>
 
@@ -237,6 +269,23 @@
                     type:"post",
                     success:function (data) {
                         $("#tb1").html(data);
+                    }
+                });
+            });
+            
+            // 处理申请详情模态框
+            $('#applyDetailModal').on('show.bs.modal', function (event) {
+                var button = $(event.relatedTarget);
+                var applyId = button.data('applyid');
+                var modal = $(this);
+                
+                // 发送AJAX请求获取申请详情
+                $.ajax({
+                    url: '/Apply/getDetail',
+                    data: {"applyId": applyId},
+                    type: "post",
+                    success: function (data) {
+                        modal.find('#applyDetailContent').html(data);
                     }
                 });
             });

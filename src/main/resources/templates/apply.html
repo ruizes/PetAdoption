@@ -146,13 +146,18 @@
                                             <td style="display: none"><span th:text="${apply.applyId}"></span></td>
                                             <td style="display: none"><span th:text="${apply.applyPetId}"></span></td>
                                             <td>
-                                                <button class="btn btn-primary">
+                                                <button class="btn btn-info btn-sm mr-1">
+                                                    <a th:href="@{'/Apply/view/'+${apply.applyId}}" style="text-decoration-line: none;color: white">
+                                                        查看详情
+                                                    </a>
+                                                </button>
+                                                <button class="btn btn-primary btn-sm mr-1">
                                                     <a th:href="@{'/Apply/agree/'+${apply.applyId}+'/'+${apply.applyPetId}}" style="text-decoration-line: none;color: white">
                                                         同意
                                                     </a>
                                                 </button>
 
-                                                <button class="btn btn-danger">
+                                                <button class="btn btn-danger btn-sm">
                                                     <a th:href="@{'/Apply/disagree/'+${apply.applyId}}" style="text-decoration-line: none;color: white">
                                                         拒绝
                                                     </a>
