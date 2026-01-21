@@ -129,7 +129,10 @@
                                             <th>用户电话</th>
                                             <th>领养经历</th>
                                             <th>申请时间</th>
+                                            <th>管理员查看时间</th>
+                                            <th>审核完成时间</th>
                                             <th>审核状态</th>
+                                            <th>操作</th>
 
                                         </tr>
                                         </thead>
@@ -142,8 +145,17 @@
                                             <td><span th:text="${apply.applyUserTelephone}"></span></td>
                                             <td><span th:text="${apply.applyUserState}"></span></td>
                                             <td><span th:text="${apply.applyTime}"></span></td>
+                                            <td><span th:text="${apply.adminViewTime != null ? apply.adminViewTime : '未查看'}"></span></td>
+                                            <td><span th:text="${apply.auditCompleteTime != null ? apply.auditCompleteTime : '未完成'}"></span></td>
                                             <td><span th:text="${apply.applyState}"></span></td>
                                             <td style="display: none"><span th:text="${apply.applyId}"></span></td>
+                                            <td>
+                                                <button class="btn btn-info btn-sm">
+                                                    <a th:href="@{'/Apply/view/'+${apply.applyId}}" style="text-decoration-line: none;color: white">
+                                                        查看详情
+                                                    </a>
+                                                </button>
+                                            </td>
 
                                         </tr>
                                         </tbody>

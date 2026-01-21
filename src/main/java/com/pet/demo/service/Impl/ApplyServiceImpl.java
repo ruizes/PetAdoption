@@ -63,4 +63,9 @@ public class ApplyServiceImpl implements ApplyService {
         return applyDao.findByName(applyUserName,applyState);
     }
 
+    @Override
+    public void updateAdminViewTime(String applyId, String adminViewTime) {
+        applyDao.updateAdminViewTime(applyId, adminViewTime);
+    }
+
 }

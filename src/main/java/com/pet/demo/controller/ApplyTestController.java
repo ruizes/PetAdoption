@@ -130,6 +130,8 @@ public class ApplyTestController {
                         @PathVariable(name = "petId") String petId) {
         Apply apply = applyService.findOne(applyId);
         apply.setApplyState("同意领养");
+        String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        apply.setAuditCompleteTime(now);
         applyService.update(apply);
         Pet pet = petService.findOne(petId);
         pet.setPetState("已被领养");
@@ -140,10 +142,70 @@ public class ApplyTestController {
 
     @Log
     @GetMapping("/disagree/{applyId}")
-    public String disagree(@PathVariable(name = "applyId") String applyId) {
+    public String disagree(@PathVariable(name = "applyId") String applyId, Model model) {
+        model.addAttribute("applyId", applyId);
+        return "disagree_reason";
+    }
+
+    @Log
+    @PostMapping("/disagreeWithReason")
+    public String disagreeWithReason(@RequestParam("applyId") String applyId,
+                                     @RequestParam("rejectReason") String rejectReason) {
         Apply apply = applyService.findOne(applyId);
         apply.setApplyState("不同意领养");
+        apply.setRejectReason(rejectReason);
+        String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        apply.setAuditCompleteTime(now);
         applyService.update(apply);
         return "redirect:/Apply/find";
+    }
+
+    @Log
+    @GetMapping("/view/{applyId}")
+    public String viewApply(@PathVariable(name = "applyId") String applyId, Model model) {
+        Apply apply = applyService.findOne(applyId);
+        if (apply.getAdminViewTime() == null) {
+            String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+            applyService.updateAdminViewTime(applyId, now);
+            apply.setAdminViewTime(now);
+        }
+        model.addAttribute("apply", apply);
+        return "apply_detail";
+    }
+
+    @Log
+    @PostMapping("/getDetail")
+    @ResponseBody
+    public String getDetail(@RequestParam("applyId") String applyId) {
+        Apply apply = applyService.findOne(applyId);
+        StringBuilder html = new StringBuilder();
+        html.append("<div class='row'>");
+        html.append("<div class='col-md-6'>");
+        html.append("<div class='form-group'><label class='font-weight-bold'>宠物名字：</label><span>").append(apply.getApplyPetName()).append("</span></div>");
+        html.append("<div class='form-group'><label class='font-weight-bold'>申请用户：</label><span>").append(apply.getApplyUserName()).append("</span></div>");
+        html.append("<div class='form-group'><label class='font-weight-bold'>用户性别：</label><span>").append(apply.getApplyUserSex()).append("</span></div>");
+        html.append("<div class='form-group'><label class='font-weight-bold'>用户住址：</label><span>").append(apply.getApplyUserAddress()).append("</span></div>");
+        html.append("<div class='form-group'><label class='font-weight-bold'>用户电话：</label><span>").append(apply.getApplyUserTelephone()).append("</span></div>");
+        html.append("<div class='form-group'><label class='font-weight-bold'>领养经历：</label><span>").append(apply.getApplyUserState()).append("</span></div>");
+        html.append("</div>");
+        html.append("<div class='col-md-6'>");
+        html.append("<div class='form-group'><label class='font-weight-bold'>申请时间：</label><span>").append(apply.getApplyTime()).append("</span></div>");
+        html.append("<div class='form-group'><label class='font-weight-bold'>管理员查看时间：</label><span>").append(apply.getAdminViewTime() != null ? apply.getAdminViewTime() : "未查看").append("</span></div>");
+        html.append("<div class='form-group'><label class='font-weight-bold'>审核完成时间：</label><span>").append(apply.getAuditCompleteTime() != null ? apply.getAuditCompleteTime() : "未完成").append("</span></div>");
+        html.append("<div class='form-group'><label class='font-weight-bold'>审核状态：</label><span>");
+        if (apply.getApplyState().equals("审核中")) {
+            html.append("<span class='badge badge-warning'>审核中</span>");
+        } else if (apply.getApplyState().equals("同意领养")) {
+            html.append("<span class='badge badge-success'>同意</span>");
+        } else if (apply.getApplyState().equals("不同意领养")) {
+            html.append("<span class='badge badge-danger'>拒绝</span>");
+        }
+        html.append("</span></div>");
+        if (apply.getRejectReason() != null) {
+            html.append("<div class='form-group'><label class='font-weight-bold text-danger'>拒绝原因：</label><span>").append(apply.getRejectReason()).append("</span></div>");
+        }
+        html.append("</div>");
+        html.append("</div>");
+        return html.toString();
     }
 }
