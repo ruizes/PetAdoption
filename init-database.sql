@@ -1,82 +1,86 @@
 -- 宠物领养系统数据库初始化脚本
+-- MySQL 8.0 兼容设置
+SET SQL_MODE = 'NO_AUTO_VALUE_ON_ZERO';
+SET time_zone = '+00:00';
+
 -- 创建数据库
-CREATE DATABASE IF NOT EXISTS petadoption CHARACTER SET utf8 COLLATE utf8_general_ci;
+CREATE DATABASE IF NOT EXISTS petadoption CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 USE petadoption;
 
 -- 管理员表
 CREATE TABLE IF NOT EXISTS t_admin (
-    adminId VARCHAR(50) PRIMARY KEY,
-    adminAccount VARCHAR(50) NOT NULL UNIQUE,
-    adminPassword VARCHAR(100) NOT NULL,
-    adminName VARCHAR(50),
-    adminAge VARCHAR(10),
-    adminSex VARCHAR(10),
-    adminTelephone VARCHAR(20),
-    adminEmail VARCHAR(100)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+    adminId VARCHAR(100) PRIMARY KEY,
+    adminAccount VARCHAR(100) NOT NULL UNIQUE,
+    adminPassword VARCHAR(200) NOT NULL,
+    adminName VARCHAR(100),
+    adminAge VARCHAR(20),
+    adminSex VARCHAR(20),
+    adminTelephone VARCHAR(50),
+    adminEmail VARCHAR(200)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 用户表
 CREATE TABLE IF NOT EXISTS t_user (
-    userId VARCHAR(50) PRIMARY KEY,
-    userAccount VARCHAR(50) NOT NULL UNIQUE,
-    userPassword VARCHAR(100) NOT NULL,
-    userName VARCHAR(50),
-    userAge VARCHAR(10),
-    userSex VARCHAR(10),
-    userTelephone VARCHAR(20),
-    userEmail VARCHAR(100),
-    userAddress VARCHAR(255),
-    userState VARCHAR(20)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+    userId VARCHAR(100) PRIMARY KEY,
+    userAccount VARCHAR(100) NOT NULL UNIQUE,
+    userPassword VARCHAR(200) NOT NULL,
+    userName VARCHAR(100),
+    userAge VARCHAR(20),
+    userSex VARCHAR(20),
+    userTelephone VARCHAR(50),
+    userEmail VARCHAR(200),
+    userAddress VARCHAR(500),
+    userState VARCHAR(50)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 宠物表
 CREATE TABLE IF NOT EXISTS t_pet (
-    petId VARCHAR(50) PRIMARY KEY,
-    petName VARCHAR(50),
-    petSex VARCHAR(10),
-    petSub VARCHAR(100),
-    petType VARCHAR(50),
-    petBir VARCHAR(50),
+    petId VARCHAR(100) PRIMARY KEY,
+    petName VARCHAR(100),
+    petSex VARCHAR(20),
+    petSub VARCHAR(200),
+    petType VARCHAR(100),
+    petBir VARCHAR(100),
     petDetail TEXT,
-    petPic VARCHAR(255),
-    petState VARCHAR(20)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+    petPic VARCHAR(500),
+    petState VARCHAR(50)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 领养申请表
 CREATE TABLE IF NOT EXISTS t_apply (
-    applyId VARCHAR(50) PRIMARY KEY,
-    applyUserName VARCHAR(50),
-    applyPetName VARCHAR(50),
-    applyUserSex VARCHAR(10),
-    applyUserAddress VARCHAR(255),
-    applyUserTelephone VARCHAR(20),
-    applyUserState VARCHAR(20),
-    applyTime VARCHAR(50),
-    applyState VARCHAR(20),
-    applyUserId VARCHAR(50),
-    applyPetId VARCHAR(50)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+    applyId VARCHAR(100) PRIMARY KEY,
+    applyUserName VARCHAR(100),
+    applyPetName VARCHAR(100),
+    applyUserSex VARCHAR(20),
+    applyUserAddress VARCHAR(500),
+    applyUserTelephone VARCHAR(50),
+    applyUserState VARCHAR(50),
+    applyTime VARCHAR(100),
+    applyState VARCHAR(50),
+    applyUserId VARCHAR(100),
+    applyPetId VARCHAR(100)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 管理员日志表
 CREATE TABLE IF NOT EXISTS t_log (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    aId VARCHAR(50),
-    adminAction VARCHAR(255),
-    object VARCHAR(255),
-    createTime VARCHAR(50),
-    url VARCHAR(255)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+    aId VARCHAR(100),
+    adminAction VARCHAR(500),
+    object VARCHAR(500),
+    createTime VARCHAR(100),
+    url VARCHAR(500)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 用户日志表
 CREATE TABLE IF NOT EXISTS t_userlog (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    userId VARCHAR(50),
-    userAction VARCHAR(255),
-    petId VARCHAR(50),
-    createTime VARCHAR(50),
-    url VARCHAR(255)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+    userId VARCHAR(100),
+    userAction VARCHAR(500),
+    petId VARCHAR(100),
+    createTime VARCHAR(100),
+    url VARCHAR(500)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 插入默认管理员账号
 INSERT INTO t_admin (adminId, adminAccount, adminPassword, adminName, adminAge, adminSex, adminTelephone, adminEmail)
